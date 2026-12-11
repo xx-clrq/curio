@@ -1,0 +1,20 @@
+<model-viewer src="curio.glb" ar ar-modes="webxr scene-viewer quick-look" camera-controls tone-mapping="neutral" poster="poster.webp" shadow-intensity="1" autoplay animation-name="main">
+    <button class="Hotspot" slot="hotspot-1" data-surface="7 0 1364 846 1365 -4.647 1.229 4.418" data-visibility-attribute="visible">
+        <div class="HotspotAnnotation">Base Cover</div>
+    </button><button class="Hotspot" slot="hotspot-2" data-surface="40 0 23567 23211 23568 -176.908 -412.105 590.013" data-visibility-attribute="visible">
+        <div class="HotspotAnnotation">Flowers Buds</div>
+    </button><button class="Hotspot" slot="hotspot-3" data-surface="70 0 2413 2414 2786 6.116 -8.077 2.962" data-visibility-attribute="visible">
+        <div class="HotspotAnnotation">Stems</div>
+    </button><button class="Hotspot" slot="hotspot-4" data-surface="66 0 2100 2101 2117 52.062 -52.812 1.750" data-visibility-attribute="visible">
+        <div class="HotspotAnnotation">Leaves</div>
+    </button>
+    <div class="progress-bar hide" slot="progress-bar">
+        <div class="update-bar"></div>
+    </div>
+    <button slot="ar-button" id="ar-button">
+        View in your space
+    </button>
+    <div id="ar-prompt">
+        <img src="https://modelviewer.dev/shared-assets/icons/hand.png">
+    </div>
+</model-viewer>

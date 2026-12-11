@@ -1,0 +1,730 @@
+
+
+<!doctype html>
+<html lang="en">
+
+<head>
+  <title>CURIO Interactive 3D Product</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <link rel="stylesheet" href="./styles.css">
+
+  <!-- MODEL VIEWER -->
+  <script type="module"
+    src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.4.0/model-viewer.min.js">
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f7f7f7;
+      overflow: hidden;
+    }
+
+    /* LOGO */
+    .curio-header {
+      position: fixed;
+      top: 20px;
+      right: 25px;
+      z-index: 10;
+    }
+
+    .curio-logo {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: 3px;
+      display: flex;
+      gap: 2px;
+    }
+
+    .curio-logo span {
+      transition: color 0.3s ease;
+    }
+
+    .curio-logo span:nth-child(1) { color: #E53935; }
+    .curio-logo span:nth-child(2) { color: #2878D0; }
+    .curio-logo span:nth-child(3) { color: #F2CF38; }
+    .curio-logo span:nth-child(4) { color: #F2CF38; }
+    .curio-logo span:nth-child(5) { color: #F28C28; }
+
+    /* RIGHT CONTROL PANEL */
+    .control-panel {
+      position: fixed;
+      top: 85px;
+      right: 25px;
+      z-index: 10;
+
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+
+      width: 145px;
+    }
+
+    /* VARIANT AND ANIMATION BUTTONS */
+    .variant-btn,
+    .animation-select-btn {
+      padding: 12px 16px;
+
+      border: 1px solid #ccc;
+      border-radius: 25px;
+
+      background: rgba(255,255,255,0.95);
+      color: #333;
+
+      font-size: 13px;
+      cursor: pointer;
+
+      transition: 0.25s ease;
+    }
+
+    .variant-btn:hover,
+    .animation-select-btn:hover {
+      background: #333;
+      color: white;
+      transform: translateY(-2px);
+    }
+
+    .variant-btn.active,
+    .animation-select-btn.active {
+      background: #222;
+      color: white;
+      border-color: #222;
+    }
+
+    .variant-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* DIVIDER */
+    .control-divider {
+      border: 0;
+      border-top: 1px solid #ccc;
+      margin: 5px 0;
+    }
+
+    /* PLAY AND PAUSE CONTROLS */
+    .animation-controls {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 5px;
+    }
+
+    .animation-btn {
+      width: 45px;
+      height: 45px;
+
+      border: 1px solid #ccc;
+      border-radius: 50%;
+
+      background: rgba(255,255,255,0.95);
+      color: #333;
+
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .animation-btn:hover {
+      background: #222;
+      color: white;
+      transform: scale(1.08);
+    }
+
+    .animation-btn.active {
+      background: #222;
+      color: white;
+      border-color: #222;
+    }
+
+    .animation-btn svg {
+      width: 19px;
+      height: 19px;
+      fill: currentColor;
+    }
+
+    /* 3D MODEL */
+    model-viewer {
+      display: block;
+      width: 100%;
+      height: 100vh;
+      min-height: 500px;
+      background: #f7f7f7;
+      --poster-color: #f7f7f7;
+    }
+
+    /* HOTSPOTS */
+    .Hotspot {
+      border: 2px solid white;
+      border-radius: 50%;
+      background: #222;
+      cursor: pointer;
+    }
+
+    .HotspotAnnotation {
+      background: rgba(255,255,255,0.95);
+      color: #222;
+      padding: 7px 10px;
+      border-radius: 5px;
+      font-size: 11px;
+    }
+
+    /* AR BUTTON */
+    #ar-button {
+      position: absolute;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+
+      padding: 12px 20px;
+      border: none;
+      border-radius: 25px;
+
+      background: #222;
+      color: white;
+
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    /* LOADING BAR */
+    .progress-bar {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: #ddd;
+    }
+
+    .update-bar {
+      height: 100%;
+      width: 0;
+      background: #222;
+    }
+
+    .progress-bar.hide {
+      display: none;
+    }
+
+    /* MOBILE */
+    @media (max-width: 600px) {
+
+      .curio-header {
+        top: 15px;
+        right: 15px;
+      }
+
+      .curio-logo {
+        font-size: 22px;
+      }
+
+      .control-panel {
+        top: 75px;
+        right: 12px;
+        width: 112px;
+        gap: 8px;
+      }
+
+      .variant-btn,
+      .animation-select-btn {
+        padding: 10px 8px;
+        font-size: 11px;
+      }
+
+      .animation-btn {
+        width: 40px;
+        height: 40px;
+      }
+
+      model-viewer {
+        min-height: 100vh;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- CURIO LOGO -->
+  <div class="curio-header">
+    <div class="curio-logo" id="curioLogo">
+      <span>C</span>
+      <span>U</span>
+      <span>R</span>
+      <span>I</span>
+      <span>O</span>
+    </div>
+  </div>
+
+  <!-- RIGHT SIDE CONTROL PANEL -->
+  <div class="control-panel">
+
+    <!-- COLOUR VARIANTS -->
+    <button class="variant-btn active" data-variant="Nebula">
+      Nebula
+    </button>
+
+    <button class="variant-btn" data-variant="Comet">
+      Comet
+    </button>
+
+    <button class="variant-btn" data-variant="Bibble">
+      Bibble
+    </button>
+
+    <button class="variant-btn" data-variant="Kaleido">
+      Kaleido
+    </button>
+
+    <hr class="control-divider">
+
+    <!-- ANIMATION SELECTION -->
+    <button class="animation-select-btn active"
+      data-animation="main">
+      Main
+    </button>
+
+    <button class="animation-select-btn"
+      data-animation="leaves">
+      Leaves
+    </button>
+
+    <hr class="control-divider">
+
+    <!-- PLAY AND PAUSE -->
+    <div class="animation-controls">
+
+      <button class="animation-btn active"
+        id="playBtn"
+        aria-label="Play animation"
+        title="Play">
+
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M8 5v14l11-7z"/>
+        </svg>
+
+      </button>
+
+      <button class="animation-btn"
+        id="pauseBtn"
+        aria-label="Pause animation"
+        title="Pause">
+
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6 5h4v14H6zM14 5h4v14h-4z"/>
+        </svg>
+
+      </button>
+
+    </div>
+
+  </div>
+
+  <!-- 3D MODEL -->
+  <model-viewer
+    id="curioViewer"
+    src="./curio%20(3).glb"
+    ar
+    ar-modes="webxr scene-viewer quick-look"
+    camera-controls
+    tone-mapping="neutral"
+    poster="poster.webp"
+    shadow-intensity="1"
+    autoplay
+    animation-name="main">
+
+    <!-- HOTSPOT 1 -->
+    <button class="Hotspot"
+      slot="hotspot-1"
+      data-surface="7 0 1364 846 1365 -4.647 1.229 4.418"
+      data-visibility-attribute="visible">
+
+      <div class="HotspotAnnotation">
+        Base Cover
+      </div>
+
+    </button>
+
+    <!-- HOTSPOT 2 -->
+    <button class="Hotspot"
+      slot="hotspot-2"
+      data-surface="40 0 23567 23211 23568 -176.908 -412.105 590.013"
+      data-visibility-attribute="visible">
+
+      <div class="HotspotAnnotation">
+        Flowers Buds
+      </div>
+
+    </button>
+
+    <!-- HOTSPOT 3 -->
+    <button class="Hotspot"
+      slot="hotspot-3"
+      data-surface="70 0 2413 2414 2786 6.116 -8.077 2.962"
+      data-visibility-attribute="visible">
+
+      <div class="HotspotAnnotation">
+        Stems
+      </div>
+
+    </button>
+
+    <!-- HOTSPOT 4 -->
+    <button class="Hotspot"
+      slot="hotspot-4"
+      data-surface="66 0 2100 2101 2117 52.062 -52.812 1.750"
+      data-visibility-attribute="visible">
+
+      <div class="HotspotAnnotation">
+        Leaves
+      </div>
+
+    </button>
+
+    <!-- LOADING BAR -->
+    <div class="progress-bar hide" slot="progress-bar">
+      <div class="update-bar"></div>
+    </div>
+
+    <!-- AR BUTTON -->
+    <button slot="ar-button" id="ar-button">
+      View in your space
+    </button>
+
+    <!-- AR PROMPT -->
+    <div id="ar-prompt">
+      <img src="ar_hand_prompt.png" alt="AR placement prompt">
+    </div>
+
+  </model-viewer>
+
+
+  <!-- INTERACTIVE JAVASCRIPT -->
+  <script>
+    const viewer = document.querySelector("#curioViewer");
+
+    const variantButtons =
+      document.querySelectorAll(".variant-btn");
+
+    const animationButtons =
+      document.querySelectorAll(".animation-select-btn");
+
+    const logo =
+      document.querySelector("#curioLogo");
+
+    const playBtn =
+      document.querySelector("#playBtn");
+
+    const pauseBtn =
+      document.querySelector("#pauseBtn");
+
+    let modelReady = false;
+
+
+    // LOGO COLOURS FOR EACH VARIANT
+    const logoColours = {
+      Nebula: [
+        "#E53935",
+        "#2878D0",
+        "#F2CF38",
+        "#F2CF38",
+        "#F28C28"
+      ],
+
+      Comet: [
+        "#E78AB5",
+        "#348BCB",
+        "#8052B5",
+        "#F1A6C9",
+        "#75B9D9"
+      ],
+
+      Bibble: [
+        "#75B9D9",
+        "#8052B5",
+        "#F1A6C9",
+        "#348BCB",
+        "#E78AB5"
+      ],
+
+      Kaleido: [
+        "#F28C28",
+        "#E53935",
+        "#2878D0",
+        "#F2CF38",
+        "#8052B5"
+      ]
+    };
+
+
+    // ==================================
+    // INITIALISE MODEL
+    // ==================================
+
+    function initialiseModel() {
+
+      if (modelReady) return;
+
+      modelReady = true;
+
+      const availableVariants =
+        viewer.availableVariants || [];
+
+      const availableAnimations =
+        viewer.availableAnimations || [];
+
+      console.log("CURIO model loaded!");
+      console.log("Available variants:", availableVariants);
+      console.log("Available animations:", availableAnimations);
+
+
+      // Enable buttons only if the variant exists.
+      variantButtons.forEach(button => {
+
+        const variantName = button.dataset.variant;
+
+        button.disabled =
+          !availableVariants.includes(variantName);
+
+      });
+
+
+      // Select default variant.
+      if (availableVariants.includes("Nebula")) {
+        changeVariant("Nebula");
+      }
+
+
+      // Start Main animation.
+      if (availableAnimations.some(
+        name => name.toLowerCase() === "main"
+      )) {
+        selectAnimation("main");
+      }
+
+    }
+
+
+    // ==================================
+    // CHANGE COLOUR VARIANT
+    // ==================================
+
+    function changeVariant(variantName) {
+
+      if (!modelReady) return;
+
+      const available =
+        viewer.availableVariants || [];
+
+      const matchingVariant = available.find(
+        name => name.toLowerCase() ===
+        variantName.toLowerCase()
+      );
+
+      if (!matchingVariant) {
+        console.error(
+          "Variant not found:",
+          variantName,
+          available
+        );
+        return;
+      }
+
+
+      // Apply actual GLB material variant.
+      viewer.variantName = matchingVariant;
+
+
+      // Update active button.
+      variantButtons.forEach(button => {
+
+        button.classList.toggle(
+          "active",
+          button.dataset.variant === matchingVariant
+        );
+
+      });
+
+
+      // Change logo colours.
+      const colours = logoColours[matchingVariant];
+
+      if (colours) {
+
+        const letters =
+          logo.querySelectorAll("span");
+
+        letters.forEach((letter, index) => {
+          letter.style.color = colours[index];
+        });
+
+      }
+
+      console.log("Selected variant:", matchingVariant);
+
+    }
+
+
+    // CONNECT VARIANT BUTTONS
+    variantButtons.forEach(button => {
+
+      button.addEventListener("click", () => {
+        changeVariant(button.dataset.variant);
+      });
+
+    });
+
+
+    // ==================================
+    // SELECT ANIMATION
+    // ==================================
+
+    function selectAnimation(animationName) {
+
+      if (!modelReady) return;
+
+      const available =
+        viewer.availableAnimations || [];
+
+      const matchingAnimation = available.find(
+        name => name.toLowerCase() ===
+        animationName.toLowerCase()
+      );
+
+
+      if (!matchingAnimation) {
+
+        console.error(
+          "Animation not found:",
+          animationName,
+          available
+        );
+
+        return;
+      }
+
+
+      // Stop previous animation.
+      viewer.pause();
+
+
+      // Select new animation.
+      viewer.animationName = matchingAnimation;
+
+
+      // Restart from beginning.
+      viewer.currentTime = 0;
+
+      viewer.play();
+
+
+      // Update selected animation button.
+      animationButtons.forEach(button => {
+
+        button.classList.toggle(
+          "active",
+          button.dataset.animation.toLowerCase() ===
+          matchingAnimation.toLowerCase()
+        );
+
+      });
+
+
+      // Update play/pause icons.
+      playBtn.classList.add("active");
+      pauseBtn.classList.remove("active");
+
+
+      console.log("Playing animation:", matchingAnimation);
+
+    }
+
+
+    // CONNECT ANIMATION BUTTONS
+    animationButtons.forEach(button => {
+
+      button.addEventListener("click", () => {
+
+        selectAnimation(button.dataset.animation);
+
+      });
+
+    });
+
+
+    // ==================================
+    // PLAY BUTTON
+    // ==================================
+
+    playBtn.addEventListener("click", () => {
+
+      if (!modelReady) return;
+
+      viewer.play();
+
+      playBtn.classList.add("active");
+      pauseBtn.classList.remove("active");
+
+      console.log("Animation playing");
+
+    });
+
+
+    // ==================================
+    // PAUSE BUTTON
+    // ==================================
+
+    pauseBtn.addEventListener("click", () => {
+
+      if (!modelReady) return;
+
+      viewer.pause();
+
+      pauseBtn.classList.add("active");
+      playBtn.classList.remove("active");
+
+      console.log("Animation paused");
+
+    });
+
+
+    // ==================================
+    // WAIT FOR MODEL VIEWER TO LOAD
+    // ==================================
+
+    customElements.whenDefined("model-viewer").then(() => {
+
+      // Attach listener after model-viewer is registered.
+      viewer.addEventListener(
+        "load",
+        initialiseModel,
+        { once: true }
+      );
+
+      // Handle case where model loaded before listener.
+      if (viewer.loaded) {
+        initialiseModel();
+      }
+
+    });
+
+  </script>
+
+</body>
+</html>
+
+
+
